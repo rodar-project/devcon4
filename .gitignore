@@ -20,7 +20,13 @@ erl_crash.dump
 *.ez
 
 # Ignore package tarball (built via "mix hex.build").
-rodar_devcontainer-*.tar
+devcon4-*.tar
 
 # Hex docs cache
 /.hex-docs/
+
+# Claude Code memory
+/memory/
+
+# Expert logs
+/.expert/
