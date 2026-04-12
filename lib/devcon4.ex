@@ -1,25 +1,29 @@
-defmodule RodarDevcontainer do
+defmodule Devcon4 do
   @moduledoc """
-  Devcontainer setup for Rodar ecosystem projects.
+  Devcontainer setup for Elixir projects — operate at DevCon 4.
 
-  Provides an [Igniter](https://hexdocs.pm/igniter) installer that generates
-  a complete `.devcontainer/` configuration with:
+  Provides a Mix archive installer that generates a complete `.devcontainer/`
+  configuration with:
 
     * **Dockerfile** — Elixir + Node.js image with Claude Code, zsh, and dev tools
     * **devcontainer.json** — container settings, volumes, and firewall initialization
     * **init-firewall.sh** — restrictive outbound firewall (GitHub, Hex.pm, Anthropic API only)
 
+  ## Installation
+
+      mix archive.install hex devcon4
+
   ## Usage
 
-      mix igniter.install rodar_devcontainer
+      mix devcon4.install
 
-  See `Mix.Tasks.RodarDevcontainer.Install` for available options.
+  See `Mix.Tasks.Devcon4.Install` for available options.
   """
 
   @doc false
   def template_path(name) do
     Application.app_dir(
-      :rodar_devcontainer,
+      :devcon4,
       Path.join(["priv", "templates", "devcontainer", name])
     )
   end

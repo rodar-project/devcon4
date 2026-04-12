@@ -1,9 +1,16 @@
-# RodarDevcontainer
+# DevCon 4
 
-Devcontainer setup for [Rodar](https://github.com/rodar-project/rodar) ecosystem
-projects. Provides an [Igniter](https://hexdocs.pm/igniter) installer that
-generates a complete `.devcontainer/` configuration with Claude Code, a
-restrictive firewall, and development tools.
+> **DEFCON** (Defense Readiness Condition) is the US military alert system.
+> DEFCON 5 is peacetime. DEFCON 1 is nuclear war.
+>
+> **DevCon 4** is where we operate: heightened awareness, not full lockdown.
+> Your development container is secured with a restrictive firewall, but you
+> still have access to everything you need -- GitHub, Hex, Anthropic. Vigilant,
+> but productive.
+
+Devcontainer setup for Elixir projects. A Mix archive installer that generates
+a complete `.devcontainer/` configuration with Claude Code, a restrictive
+firewall, and development tools.
 
 ## What it generates
 
@@ -46,21 +53,16 @@ DNS (port 53), SSH (port 22), and localhost are always allowed.
 
 ## Installation
 
-Add the dependency to your `mix.exs`:
-
-```elixir
-defp deps do
-  [
-    {:rodar_devcontainer, "~> 0.1", only: :dev, runtime: false}
-  ]
-end
+```bash
+mix archive.install hex devcon4
 ```
 
-Then run:
+## Usage
+
+Run in any Elixir project:
 
 ```bash
-mix deps.get
-mix igniter.install rodar_devcontainer
+mix devcon4.install
 ```
 
 ## Options
@@ -74,24 +76,25 @@ All options have sensible defaults. Override them as needed:
 | `--ubuntu-version` | `noble` | Ubuntu release codename |
 | `--ubuntu-date-tag` | `20260217` | Ubuntu image date tag from `hexpm/elixir` |
 | `--timezone` | `America/Sao_Paulo` | Default timezone fallback (host `$TZ` takes priority) |
+| `--force` | `false` | Overwrite existing files without prompting |
 
 ### Examples
 
 Install with defaults:
 
 ```bash
-mix igniter.install rodar_devcontainer
+mix devcon4.install
 ```
 
 Install with custom Elixir/Erlang versions:
 
 ```bash
-mix igniter.install rodar_devcontainer \
+mix devcon4.install \
   --elixir-version 1.17.0 \
   --erlang-version 26.2.1
 ```
 
-## Usage
+## Starting the container
 
 ### Via terminal (devcontainer CLI)
 

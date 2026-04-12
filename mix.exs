@@ -1,24 +1,24 @@
-defmodule RodarDevcontainer.MixProject do
+defmodule Devcon4.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :rodar_devcontainer,
+      app: :devcon4,
       version: "0.1.0",
       elixir: "~> 1.16",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
-      description: "Devcontainer setup for Rodar ecosystem projects",
+      description: "Devcontainer setup for Elixir projects — operate at DevCon 4",
       package: package(),
       docs: docs(),
-      source_url: "https://github.com/rodar-project/rodar_devcontainer",
-      homepage_url: "https://github.com/rodar-project/rodar_devcontainer"
+      source_url: "https://github.com/rodar-project/devcon4",
+      homepage_url: "https://github.com/rodar-project/devcon4"
     ]
   end
 
   def application do
     [
-      extra_applications: [:logger]
+      extra_applications: [:eex]
     ]
   end
 
@@ -33,15 +33,13 @@ defmodule RodarDevcontainer.MixProject do
     [
       maintainers: ["Rodrigo Couto <r@rodg.co>"],
       licenses: ["Apache-2.0"],
-      links: %{"GitHub" => "https://github.com/rodar-project/rodar_devcontainer"},
+      links: %{"GitHub" => "https://github.com/rodar-project/devcon4"},
       files: ~w(lib priv mix.exs README.md LICENSE CHANGELOG.md)
     ]
   end
 
   defp deps do
     [
-      {:rodar_release, "~> 1.0"},
-      {:igniter, "~> 0.6", optional: true},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
     ]
   end
