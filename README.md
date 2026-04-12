@@ -94,6 +94,38 @@ mix devcon4.install \
   --erlang-version 26.2.1
 ```
 
+## Prerequisites
+
+DevCon 4 generates configuration files for the
+[Dev Containers](https://containers.dev/) open specification. To build and run
+the container you need:
+
+- **Docker** (or a compatible container runtime like Podman)
+- **One of the following** to consume the generated `.devcontainer/` files:
+  - The **devcontainer CLI** (Node.js) -- a standalone command-line tool
+  - **VS Code** with the Dev Containers extension
+  - Any other tool that supports the Dev Containers spec (JetBrains, GitHub Codespaces, etc.)
+
+### Installing the devcontainer CLI
+
+The [devcontainer CLI](https://github.com/devcontainers/cli) is a Node.js
+package that reads `devcontainer.json` and manages the container lifecycle
+(build, start, exec). Install it globally:
+
+```bash
+npm install -g @devcontainers/cli
+```
+
+Verify the installation:
+
+```bash
+devcontainer --version
+```
+
+> **Note:** Node.js (>= 18) is required on the **host** machine to run the
+> devcontainer CLI. Node.js is also installed **inside** the container for
+> Claude Code.
+
 ## Starting the container
 
 ### Via terminal (devcontainer CLI)

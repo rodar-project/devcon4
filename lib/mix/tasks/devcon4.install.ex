@@ -6,6 +6,11 @@ defmodule Mix.Tasks.Devcon4.Install do
 
       mix devcon4.install
 
+  The generated files follow the open [Dev Containers](https://containers.dev/)
+  specification. To build and run the container, you need Docker and either the
+  [devcontainer CLI](https://github.com/devcontainers/cli) (`npm install -g @devcontainers/cli`),
+  VS Code with the Dev Containers extension, or any compatible tool.
+
   ## What it does
 
     * Creates `.devcontainer/devcontainer.json` with container settings,
@@ -91,6 +96,11 @@ defmodule Mix.Tasks.Devcon4.Install do
     Mix.shell().info("""
 
     Devcontainer files installed in .devcontainer/
+
+    Prerequisites:
+      - Docker (or compatible runtime)
+      - devcontainer CLI: npm install -g @devcontainers/cli
+        (or use VS Code with the Dev Containers extension)
 
     To start the container:
 
