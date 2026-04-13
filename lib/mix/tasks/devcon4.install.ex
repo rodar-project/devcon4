@@ -22,8 +22,8 @@ defmodule Mix.Tasks.Devcon4.Install do
 
   ## Options
 
-    * `--elixir-version` - Elixir version for the base image (default: `1.18.3`)
-    * `--erlang-version` - Erlang/OTP version for the base image (default: `27.3.3`)
+    * `--elixir-version` - Elixir version for the base image (default: detected from `mix.exs`)
+    * `--erlang-version` - Erlang/OTP version for the base image (default: detected from runtime)
     * `--ubuntu-version` - Ubuntu release codename (default: `noble`)
     * `--ubuntu-date-tag` - Ubuntu image date tag (default: `20260217`)
     * `--timezone` - Default timezone fallback (default: `America/Sao_Paulo`)
@@ -61,8 +61,6 @@ defmodule Mix.Tasks.Devcon4.Install do
   ]
 
   @defaults [
-    elixir_version: "1.18.3",
-    erlang_version: "27.3.3",
     ubuntu_version: "noble",
     ubuntu_date_tag: "20260217",
     timezone: "America/Sao_Paulo",
@@ -73,7 +71,13 @@ defmodule Mix.Tasks.Devcon4.Install do
   @impl Mix.Task
   def run(argv) do
     {opts, _args} = OptionParser.parse!(argv, strict: @switches)
-    opts = Keyword.merge(@defaults, opts)
+
+    defaults =
+      @defaults
+      |> Keyword.put(:elixir_version, detect_elixir_version())
+      |> Keyword.put(:erlang_version, detect_erlang_version())
+
+    opts = Keyword.merge(defaults, opts)
 
     app_name = detect_app_name()
     project_name = humanize(app_name)
@@ -229,6 +233,23 @@ defmodule Mix.Tasks.Devcon4.Install do
   defp detect_app_name do
     config = Mix.Project.config()
     config[:app] |> to_string()
+  end
+
+  defp detect_elixir_version do
+    System.version()
+  end
+
+  defp detect_erlang_version do
+    otp_release = :erlang.system_info(:otp_release) |> to_string()
+    otp_version_file = Path.join([:code.root_dir(), "releases", otp_release, "OTP_VERSION"])
+
+    case File.read(otp_version_file) do
+      {:ok, content} ->
+        content |> String.trim() |> String.split(".") |> Enum.take(3) |> Enum.join(".")
+
+      _ ->
+        otp_release <> ".0.0"
+    end
   end
 
   defp humanize(name) do

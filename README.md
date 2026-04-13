@@ -70,8 +70,8 @@ All options have sensible defaults. Override them as needed:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--elixir-version` | `1.18.3` | Elixir version for the base Docker image |
-| `--erlang-version` | `27.3.3` | Erlang/OTP version for the base Docker image |
+| `--elixir-version` | detected | Elixir version for the base Docker image (from running Elixir) |
+| `--erlang-version` | detected | Erlang/OTP version for the base Docker image (from running OTP) |
 | `--ubuntu-version` | `noble` | Ubuntu release codename |
 | `--ubuntu-date-tag` | `20260217` | Ubuntu image date tag from `hexpm/elixir` |
 | `--timezone` | `America/Sao_Paulo` | Default timezone fallback (host `$TZ` takes priority) |

@@ -60,11 +60,13 @@ defmodule Devcon4Test do
       assert content =~ "devcon4-bashhistory-"
     end
 
-    test "Dockerfile contains the default Elixir and Erlang versions" do
+    test "Dockerfile uses the running Elixir and Erlang versions by default" do
       run_install()
       content = read_generated(".devcontainer/Dockerfile")
 
-      assert content =~ "hexpm/elixir:1.18.3-erlang-27.3.3-ubuntu-noble-20260217"
+      expected_elixir = System.version()
+      expected_erlang = :erlang.system_info(:otp_release) |> to_string()
+      assert content =~ "hexpm/elixir:#{expected_elixir}-erlang-#{expected_erlang}"
     end
 
     test "Dockerfile respects custom versions" do
