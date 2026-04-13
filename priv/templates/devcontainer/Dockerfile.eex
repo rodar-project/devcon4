@@ -54,6 +54,9 @@ RUN mkdir -p /workspace<%= for dir <- @package_dirs do %> <%= dir %><% end %> \
 
 WORKDIR /workspace
 
+# Mark workspace as safe for git (ownership differs due to bind mount)
+RUN git config --global --add safe.directory /workspace
+
 # Set up non-root user
 USER $USERNAME
 <%= for {description, commands} <- @package_installs do %>
