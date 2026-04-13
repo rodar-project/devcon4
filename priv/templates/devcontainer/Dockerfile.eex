@@ -3,9 +3,9 @@ FROM hexpm/elixir:<%= @elixir_version %>-erlang-<%= @erlang_version %>-ubuntu-<%
 ARG TZ
 ENV TZ="$TZ"
 
-ARG CLAUDE_CODE_VERSION=latest
 ARG NODE_MAJOR=20
-
+<%= for {name, default} <- @package_args do %>ARG <%= name %>=<%= default %>
+<% end %>
 # Install basic development tools, iptables/ipset, and Node.js
 RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates \
@@ -49,17 +49,17 @@ RUN SNIPPET="export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhisto
 ENV DEVCONTAINER=true
 
 # Create workspace and config directories
-RUN mkdir -p /workspace /home/$USERNAME/.claude \
-  && chown -R $USERNAME:$USERNAME /workspace /home/$USERNAME/.claude
+RUN mkdir -p /workspace<%= for dir <- @package_dirs do %> <%= dir %><% end %> \
+  && chown -R $USERNAME:$USERNAME /workspace<%= for dir <- @package_dirs do %> <%= dir %><% end %>
 
 WORKDIR /workspace
 
 # Set up non-root user
 USER $USERNAME
-
-# Install Claude Code
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
-
+<%= for {description, commands} <- @package_installs do %>
+# Install <%= description %>
+<%= for cmd <- commands do %>RUN <%= cmd %>
+<% end %><% end %>
 ENV PATH=$PATH:/home/$USERNAME/.local/bin:/home/$USERNAME/node_modules/.bin
 ENV SHELL=/bin/zsh
 ENV EDITOR=vim

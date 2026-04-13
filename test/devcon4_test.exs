@@ -58,7 +58,6 @@ defmodule Devcon4Test do
       content = read_generated(".devcontainer/devcontainer.json")
 
       assert content =~ "devcon4-bashhistory-"
-      assert content =~ "devcon4-claude-config-"
     end
 
     test "Dockerfile contains the default Elixir and Erlang versions" do
@@ -82,13 +81,13 @@ defmodule Devcon4Test do
       assert content =~ "Europe/London"
     end
 
-    test "init-firewall.sh contains hex.pm domains" do
+    test "init-firewall.sh contains base hex.pm domains" do
       run_install()
       content = read_generated(".devcontainer/init-firewall.sh")
 
       assert content =~ "repo.hex.pm"
       assert content =~ "builds.hex.pm"
-      assert content =~ "api.anthropic.com"
+      assert content =~ "hex.pm"
     end
 
     test "init-firewall.sh is executable" do
@@ -111,6 +110,72 @@ defmodule Devcon4Test do
 
       content = read_generated(".devcontainer/Dockerfile")
       assert content =~ "hexpm/elixir:1.17.0"
+    end
+  end
+
+  describe "install without --add" do
+    test "Dockerfile does not contain Claude Code" do
+      run_install()
+      content = read_generated(".devcontainer/Dockerfile")
+
+      refute content =~ "claude-code"
+      refute content =~ "CLAUDE_CODE_VERSION"
+    end
+
+    test "devcontainer.json does not contain Claude config" do
+      run_install()
+      content = read_generated(".devcontainer/devcontainer.json")
+
+      refute content =~ "CLAUDE_CODE_VERSION"
+      refute content =~ "claude-config"
+      refute content =~ "CLAUDE_CONFIG_DIR"
+    end
+
+    test "init-firewall.sh does not contain Claude domains" do
+      run_install()
+      content = read_generated(".devcontainer/init-firewall.sh")
+
+      refute content =~ "api.anthropic.com"
+      refute content =~ "sentry.io"
+      refute content =~ "registry.npmjs.org"
+    end
+  end
+
+  describe "install --add claude" do
+    test "Dockerfile installs Claude Code" do
+      run_install(["--add", "claude"])
+      content = read_generated(".devcontainer/Dockerfile")
+
+      assert content =~ "ARG CLAUDE_CODE_VERSION=latest"
+      assert content =~ "npm install -g @anthropic-ai/claude-code"
+      assert content =~ "/home/$USERNAME/.claude"
+    end
+
+    test "devcontainer.json includes Claude config" do
+      run_install(["--add", "claude"])
+      content = read_generated(".devcontainer/devcontainer.json")
+
+      assert content =~ "CLAUDE_CODE_VERSION"
+      assert content =~ "claude-config"
+      assert content =~ "CLAUDE_CONFIG_DIR"
+    end
+
+    test "init-firewall.sh includes Claude domains" do
+      run_install(["--add", "claude"])
+      content = read_generated(".devcontainer/init-firewall.sh")
+
+      assert content =~ "api.anthropic.com"
+      assert content =~ "sentry.io"
+      assert content =~ "statsig.anthropic.com"
+      assert content =~ "registry.npmjs.org"
+    end
+  end
+
+  describe "install --add with invalid package" do
+    test "raises for unknown package" do
+      assert_raise Mix.Error, ~r/Unknown package: nonexistent/, fn ->
+        run_install(["--add", "nonexistent"])
+      end
     end
   end
 end

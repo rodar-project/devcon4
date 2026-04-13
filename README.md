@@ -9,8 +9,9 @@
 > but productive.
 
 Devcontainer setup for Elixir projects. A Mix archive installer that generates
-a complete `.devcontainer/` configuration with Claude Code, a restrictive
-firewall, and development tools.
+a complete `.devcontainer/` configuration with a restrictive firewall and
+development tools. Optional packages (like Claude Code) can be added with
+`--add`.
 
 ## What it generates
 
@@ -19,7 +20,7 @@ Three files are created in your project's `.devcontainer/` directory:
 | File | Purpose |
 |------|---------|
 | `devcontainer.json` | Container settings, volume mounts, VS Code extensions, and lifecycle commands |
-| `Dockerfile` | Elixir + Node.js image with Claude Code, zsh, git, and firewall tools |
+| `Dockerfile` | Elixir + Node.js image with zsh, git, and firewall tools |
 | `init-firewall.sh` | Restrictive outbound firewall allowing only essential domains |
 
 ### Dockerfile details
@@ -27,8 +28,7 @@ Three files are created in your project's `.devcontainer/` directory:
 The generated Dockerfile builds an image with:
 
 - **Elixir & Erlang** -- from the official `hexpm/elixir` image (version configurable)
-- **Node.js 20** -- required for Claude Code
-- **Claude Code** -- installed globally via npm
+- **Node.js 20** -- for tooling and optional packages
 - **Shell** -- zsh with git and fzf plugins
 - **Dev tools** -- git, vim, nano, jq, gh (GitHub CLI), fzf, unzip
 - **Firewall tools** -- iptables, ipset, iproute2, dnsutils, aggregate
@@ -37,17 +37,16 @@ The generated Dockerfile builds an image with:
 
 ### Firewall details
 
-The `init-firewall.sh` script applies a default-deny outbound policy, allowing
-only these domains:
+The `init-firewall.sh` script applies a default-deny outbound policy. The base
+install allows only these domains:
 
 | Domain | Reason |
 |--------|--------|
 | `api.github.com`, GitHub IP ranges | Git operations, GitHub CLI |
-| `registry.npmjs.org` | Claude Code installation/updates |
-| `api.anthropic.com` | Claude Code API access |
-| `sentry.io` | Claude Code error reporting |
-| `statsig.anthropic.com`, `statsig.com` | Claude Code telemetry |
 | `repo.hex.pm`, `builds.hex.pm`, `hex.pm` | Elixir package management |
+
+Optional packages add their own domains (e.g., `--add claude` adds
+`api.anthropic.com`, `registry.npmjs.org`, and others).
 
 DNS (port 53), SSH (port 22), and localhost are always allowed.
 
@@ -76,20 +75,38 @@ All options have sensible defaults. Override them as needed:
 | `--ubuntu-version` | `noble` | Ubuntu release codename |
 | `--ubuntu-date-tag` | `20260217` | Ubuntu image date tag from `hexpm/elixir` |
 | `--timezone` | `America/Sao_Paulo` | Default timezone fallback (host `$TZ` takes priority) |
+| `--add` | | Add an optional package (repeatable). See below. |
 | `--force` | `false` | Overwrite existing files without prompting |
+
+### Available packages
+
+Optional packages are defined in `priv/packages.yml`. Each `--add` flag
+includes the package's Dockerfile steps, devcontainer settings, and firewall
+domains.
+
+| Package | Description |
+|---------|-------------|
+| `claude` | Claude Code AI assistant -- installs Claude Code via npm, adds API and telemetry domains to the firewall, and persists config across rebuilds |
 
 ### Examples
 
-Install with defaults:
+Install with defaults (no optional packages):
 
 ```bash
 mix devcon4.install
 ```
 
-Install with custom Elixir/Erlang versions:
+Install with Claude Code:
+
+```bash
+mix devcon4.install --add claude
+```
+
+Install with custom versions and Claude Code:
 
 ```bash
 mix devcon4.install \
+  --add claude \
   --elixir-version 1.17.0 \
   --erlang-version 26.2.1
 ```
@@ -136,7 +153,6 @@ devcontainer up --workspace-folder .
 
 # Execute commands inside the container
 devcontainer exec --workspace-folder . mix test
-devcontainer exec --workspace-folder . claude
 
 # Enter an interactive shell
 docker exec -it <container_id> zsh
@@ -154,7 +170,7 @@ devcontainer up --workspace-folder . --rebuild-if-exists
 
 ### Using Claude Code inside the container
 
-Once inside the container, Claude Code is available globally:
+When installed with `--add claude`, Claude Code is available globally:
 
 ```bash
 claude                    # Start Claude Code
@@ -222,15 +238,41 @@ The firewall restricts outbound network access to a whitelist of domains. This
 provides meaningful isolation but is **not a complete sandbox**:
 
 - A malicious project could still access any whitelisted domain
-- Claude Code credentials are accessible inside the container
+- When using `--add claude`, Claude Code credentials are accessible inside the container
 - The `developer` user has passwordless sudo
 
 **Only use devcontainers with repositories you trust.**
 
-The `--dangerously-skip-permissions` flag for Claude Code is designed for use
-within this restricted environment. It allows Claude Code to operate without
-interactive permission prompts, which is useful for automated workflows. The
-firewall limits the blast radius of any unintended actions.
+When using `--add claude`, the `--dangerously-skip-permissions` flag for Claude
+Code is designed for use within this restricted environment. It allows Claude
+Code to operate without interactive permission prompts, which is useful for
+automated workflows. The firewall limits the blast radius of any unintended
+actions.
+
+## Troubleshooting
+
+### Docker uses stale layers after changing devcontainer files
+
+Docker caches build layers aggressively. If you regenerate files (e.g., with
+`--force`) but Docker still uses old layers, rebuild without cache:
+
+```bash
+devcontainer up --workspace-folder . --build-no-cache --remove-existing-container
+```
+
+### Changes to DevCon 4 source not reflected after `mix devcon4.install`
+
+If you're developing DevCon 4 itself, remember that template files and
+`priv/packages.yml` are compiled into the archive. After editing them, you must
+force-recompile and reinstall:
+
+```bash
+mix compile --force
+mix archive.build
+mix archive.install devcon4-0.2.0.ez --force
+```
+
+Then re-run `mix devcon4.install --force` in the target project.
 
 ## Finding available image tags
 

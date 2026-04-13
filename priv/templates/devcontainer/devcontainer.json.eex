@@ -4,8 +4,8 @@
     "dockerfile": "Dockerfile",
     "args": {
       "TZ": "${localEnv:TZ:<%= @timezone %>}",
-      "CLAUDE_CODE_VERSION": "latest",
-      "ZSH_IN_DOCKER_VERSION": "1.2.0"
+      "ZSH_IN_DOCKER_VERSION": "1.2.0"<%= for {key, val} <- @extra_build_args do %>,
+      "<%= key %>": "<%= val %>"<% end %>
     }
   },
   "runArgs": [
@@ -14,12 +14,12 @@
   ],
   "remoteUser": "developer",
   "mounts": [
-    "source=<%= @volume_prefix %>-bashhistory-${devcontainerId},target=/commandhistory,type=volume",
-    "source=<%= @volume_prefix %>-claude-config-${devcontainerId},target=/home/developer/.claude,type=volume"
+    "source=<%= @volume_prefix %>-bashhistory-${devcontainerId},target=/commandhistory,type=volume"<%= for mount <- @extra_mounts do %>,
+    "<%= mount %>"<% end %>
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/developer/.claude",
-    "POWERLEVEL9K_DISABLE_GITSTATUS": "true"
+    "POWERLEVEL9K_DISABLE_GITSTATUS": "true"<%= for {key, val} <- @extra_env do %>,
+    "<%= key %>": "<%= val %>"<% end %>
   },
   "customizations": {
     "vscode": {

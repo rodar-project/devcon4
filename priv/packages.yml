@@ -1,0 +1,44 @@
+claude:
+  description: "Claude Code AI assistant"
+  dockerfile:
+    args:
+      CLAUDE_CODE_VERSION: "latest"
+    dirs:
+      - "/home/$USERNAME/.claude"
+    run:
+      - "sudo npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+  devcontainer:
+    build_args:
+      CLAUDE_CODE_VERSION: "latest"
+    mounts:
+      - "source={volume_prefix}-claude-config-${devcontainerId},target=/home/developer/.claude,type=volume"
+    container_env:
+      CLAUDE_CONFIG_DIR: "/home/developer/.claude"
+  firewall:
+    domains:
+      - "registry.npmjs.org"
+      - "api.anthropic.com"
+      - "sentry.io"
+      - "statsig.anthropic.com"
+      - "statsig.com"
+
+codex:
+  description: "OpenAI Codex CLI assistant"
+  dockerfile:
+    args:
+      CODEX_VERSION: "latest"
+    dirs:
+      - "/home/$USERNAME/.codex"
+    run:
+      - "sudo npm install -g @openai/codex@${CODEX_VERSION}"
+  devcontainer:
+    build_args:
+      CODEX_VERSION: "latest"
+    mounts:
+      - "source={volume_prefix}-codex-config-${devcontainerId},target=/home/developer/.codex,type=volume"
+    container_env:
+      CODEX_HOME: "/home/developer/.codex"
+  firewall:
+    domains:
+      - "registry.npmjs.org"
+      - "api.openai.com"

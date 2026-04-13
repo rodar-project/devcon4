@@ -40,6 +40,7 @@ defmodule Devcon4.MixProject do
 
   defp deps do
     [
+      {:yaml_elixir, "~> 2.11", runtime: false},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
     ]
   end
