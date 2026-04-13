@@ -178,4 +178,29 @@ defmodule Devcon4Test do
       end
     end
   end
+
+  describe "install --no-firewall" do
+    test "does not create init-firewall.sh" do
+      run_install(["--no-firewall"])
+
+      refute File.exists?(Path.join(@test_dir, ".devcontainer/init-firewall.sh"))
+    end
+
+    test "Dockerfile does not contain firewall setup" do
+      run_install(["--no-firewall"])
+      content = read_generated(".devcontainer/Dockerfile")
+
+      refute content =~ "init-firewall.sh"
+    end
+
+    test "devcontainer.json does not contain firewall settings" do
+      run_install(["--no-firewall"])
+      content = read_generated(".devcontainer/devcontainer.json")
+
+      refute content =~ "NET_ADMIN"
+      refute content =~ "NET_RAW"
+      refute content =~ "postStartCommand"
+      refute content =~ "init-firewall"
+    end
+  end
 end

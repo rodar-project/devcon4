@@ -76,6 +76,7 @@ All options have sensible defaults. Override them as needed:
 | `--ubuntu-date-tag` | `20260217` | Ubuntu image date tag from `hexpm/elixir` |
 | `--timezone` | `America/Sao_Paulo` | Default timezone fallback (host `$TZ` takes priority) |
 | `--add` | | Add an optional package (repeatable). See below. |
+| `--no-firewall` | `false` | Skip firewall setup (no `init-firewall.sh`, no `NET_ADMIN` capability) |
 | `--force` | `false` | Overwrite existing files without prompting |
 
 ### Available packages
@@ -87,6 +88,7 @@ domains.
 | Package | Description |
 |---------|-------------|
 | `claude` | Claude Code AI assistant -- installs Claude Code via npm, adds API and telemetry domains to the firewall, and persists config across rebuilds |
+| `codex` | OpenAI Codex CLI assistant -- installs Codex via npm, adds OpenAI API domain to the firewall, and persists config across rebuilds |
 
 ### Examples
 
@@ -109,6 +111,12 @@ mix devcon4.install \
   --add claude \
   --elixir-version 1.17.0 \
   --erlang-version 26.2.1
+```
+
+Install without the firewall (unrestricted network access):
+
+```bash
+mix devcon4.install --add claude --no-firewall
 ```
 
 ## Prerequisites

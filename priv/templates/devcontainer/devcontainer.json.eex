@@ -7,11 +7,11 @@
       "ZSH_IN_DOCKER_VERSION": "1.2.0"<%= for {key, val} <- @extra_build_args do %>,
       "<%= key %>": "<%= val %>"<% end %>
     }
-  },
+  },<%= if @firewall do %>
   "runArgs": [
     "--cap-add=NET_ADMIN",
     "--cap-add=NET_RAW"
-  ],
+  ],<% end %>
   "remoteUser": "developer",
   "mounts": [
     "source=<%= @volume_prefix %>-bashhistory-${devcontainerId},target=/commandhistory,type=volume"<%= for mount <- @extra_mounts do %>,
@@ -30,7 +30,7 @@
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
   "workspaceFolder": "/workspace",
-  "postCreateCommand": "mix deps.get",
+  "postCreateCommand": "mix deps.get"<%= if @firewall do %>,
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
-  "waitFor": "postStartCommand"
+  "waitFor": "postStartCommand"<% end %>
 }

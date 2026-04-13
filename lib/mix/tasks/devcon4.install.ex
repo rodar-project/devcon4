@@ -28,6 +28,7 @@ defmodule Mix.Tasks.Devcon4.Install do
     * `--ubuntu-date-tag` - Ubuntu image date tag (default: `20260217`)
     * `--timezone` - Default timezone fallback (default: `America/Sao_Paulo`)
     * `--add` - Add an optional package (repeatable). See available packages below.
+    * `--no-firewall` - Skip firewall setup (no init-firewall.sh, no NET_ADMIN capability)
     * `--force` - Overwrite existing files without prompting
 
   ## Available packages
@@ -55,6 +56,7 @@ defmodule Mix.Tasks.Devcon4.Install do
     ubuntu_date_tag: :string,
     timezone: :string,
     add: [:string, :keep],
+    no_firewall: :boolean,
     force: :boolean
   ]
 
@@ -64,6 +66,7 @@ defmodule Mix.Tasks.Devcon4.Install do
     ubuntu_version: "noble",
     ubuntu_date_tag: "20260217",
     timezone: "America/Sao_Paulo",
+    no_firewall: false,
     force: false
   ]
 
@@ -78,6 +81,7 @@ defmodule Mix.Tasks.Devcon4.Install do
 
     add_names = Keyword.get_values(opts, :add)
     packages = Devcon4.load_packages(add_names)
+    firewall = not opts[:no_firewall]
 
     File.mkdir_p!(".devcontainer")
 
@@ -88,6 +92,7 @@ defmodule Mix.Tasks.Devcon4.Install do
         project_name: project_name,
         volume_prefix: volume_prefix,
         timezone: opts[:timezone],
+        firewall: firewall,
         extra_build_args: extract_build_args(packages),
         extra_mounts: extract_mounts(packages, volume_prefix),
         extra_env: extract_env(packages)
@@ -103,6 +108,7 @@ defmodule Mix.Tasks.Devcon4.Install do
         erlang_version: opts[:erlang_version],
         ubuntu_version: opts[:ubuntu_version],
         ubuntu_date_tag: opts[:ubuntu_date_tag],
+        firewall: firewall,
         package_args: extract_package_args(packages),
         package_dirs: extract_package_dirs(packages),
         package_installs: extract_package_installs(packages)
@@ -110,17 +116,19 @@ defmodule Mix.Tasks.Devcon4.Install do
       opts[:force]
     )
 
-    create_from_template(
-      "init-firewall.sh.eex",
-      ".devcontainer/init-firewall.sh",
-      [
-        extra_domains: extract_domains(packages)
-      ],
-      opts[:force]
-    )
+    if firewall do
+      create_from_template(
+        "init-firewall.sh.eex",
+        ".devcontainer/init-firewall.sh",
+        [
+          extra_domains: extract_domains(packages)
+        ],
+        opts[:force]
+      )
 
-    # Make firewall script executable
-    File.chmod!(".devcontainer/init-firewall.sh", 0o755)
+      # Make firewall script executable
+      File.chmod!(".devcontainer/init-firewall.sh", 0o755)
+    end
 
     added_label =
       case add_names do
