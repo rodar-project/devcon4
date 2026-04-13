@@ -7,11 +7,12 @@
       "ZSH_IN_DOCKER_VERSION": "1.2.0"<%= for {key, val} <- @extra_build_args do %>,
       "<%= key %>": "<%= val %>"<% end %>
     }
-  },<%= if @firewall do %>
+  },
   "runArgs": [
+    "--security-opt", "seccomp=unconfined"<%= if @firewall do %>,
     "--cap-add=NET_ADMIN",
-    "--cap-add=NET_RAW"
-  ],<% end %>
+    "--cap-add=NET_RAW"<% end %>
+  ],
   "remoteUser": "developer",
   "mounts": [
     "source=<%= @volume_prefix %>-bashhistory-${devcontainerId},target=/commandhistory,type=volume"<%= for mount <- @extra_mounts do %>,
