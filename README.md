@@ -87,8 +87,11 @@ domains.
 
 | Package | Description |
 |---------|-------------|
-| `claude` | Claude Code AI assistant -- installs Claude Code via npm, adds API and telemetry domains to the firewall, and persists config across rebuilds |
-| `codex` | OpenAI Codex CLI assistant -- installs Codex via npm, adds OpenAI API domain to the firewall, and persists config across rebuilds |
+| `claude` | Claude Code AI assistant (npm, firewall: Anthropic API + telemetry) |
+| `codex` | OpenAI Codex CLI assistant (npm, firewall: OpenAI API) |
+| `gemini` | Google Gemini CLI assistant (npm, firewall: Google AI API) |
+| `postgres` | PostgreSQL client tools (`psql`, `pg_dump`, etc.) |
+| `flyio` | Fly.io CLI for deployment (firewall: Fly.io API + registry) |
 
 ### Examples
 

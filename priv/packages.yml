@@ -42,3 +42,46 @@ codex:
     domains:
       - "registry.npmjs.org"
       - "api.openai.com"
+
+gemini:
+  description: "Google Gemini CLI assistant"
+  dockerfile:
+    args:
+      GEMINI_CLI_VERSION: "latest"
+    dirs:
+      - "/home/$USERNAME/.gemini"
+    run:
+      - "sudo npm install -g @google/gemini-cli@${GEMINI_CLI_VERSION}"
+  devcontainer:
+    build_args:
+      GEMINI_CLI_VERSION: "latest"
+    mounts:
+      - "source={volume_prefix}-gemini-config-${devcontainerId},target=/home/developer/.gemini,type=volume"
+  firewall:
+    domains:
+      - "registry.npmjs.org"
+      - "generativelanguage.googleapis.com"
+
+postgres:
+  description: "PostgreSQL client tools"
+  dockerfile:
+    run:
+      - "sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client && sudo apt-get clean && sudo rm -rf /var/lib/apt/lists/*"
+
+flyio:
+  description: "Fly.io CLI for deployment"
+  dockerfile:
+    dirs:
+      - "/home/$USERNAME/.fly"
+    run:
+      - "curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/home/$USERNAME/.fly sh"
+  devcontainer:
+    mounts:
+      - "source={volume_prefix}-fly-config-${devcontainerId},target=/home/developer/.fly,type=volume"
+    container_env:
+      PATH: "/home/developer/.fly/bin:${containerEnv:PATH}"
+  firewall:
+    domains:
+      - "fly.io"
+      - "api.fly.io"
+      - "registry.fly.io"
